@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "isApprovedSeller": { "type": "boolean", "description": "Whether the user is approved to list subscriptions" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "SellerApplication": {
+      "title": "SellerApplication",
+      "description": "Application to become a seller",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "realName": { "type": "string" },
+        "storeName": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "altPhone1": { "type": "string" },
+        "altPhone2": { "type": "string" },
+        "experience": { "type": "string" },
+        "source": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "status", "storeName", "whatsapp", "realName"]
+    },
+    "BuyerNeed": {
+      "title": "BuyerNeed",
+      "description": "Requirement posted by a buyer",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "uid": { "type": "string" },
+        "userName": { "type": "string" },
+        "requirement": { "type": "string" },
+        "duration": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "requirement", "duration"]
+    },
+    "Stats": {
+      "title": "Stats",
+      "description": "Platform-wide statistics",
+      "type": "object",
+      "properties": {
+        "ordersTillDate": { "type": "number" },
+        "ordersToday": { "type": "number" },
+        "ordersYesterday": { "type": "number" },
+        "totalUsers": { "type": "number" }
+      }
+    },
+    "Listing": {
+      "title": "Listing",
+      "description": "Subscription listing for sale",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "serviceName": { "type": "string", "description": "e.g. Netflix, Spotify" },
+        "category": { "type": "string", "enum": ["OTT Platforms", "AI Tools", "Design Tools", "Music", "Education", "Gaming", "VPN/Cloud"] },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "duration": { "type": "string", "description": "e.g. 1 month, 3 months" },
+        "expiryDate": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "sold", "expired"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["sellerId", "serviceName", "price", "status"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "A conversation between two users",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "participants": { "type": "array", "items": { "type": "string" } },
+        "lastMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participants", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single message in a chat",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "text", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Record of a purchase",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "buyerId": { "type": "string" },
+        "sellerId": { "type": "string" },
+        "listingId": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["buyerId", "sellerId", "listingId", "amount", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "/listings/{listingId}": {
+      "schema": "Listing",
+      "description": "Subscription listings"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Purchase transactions"
+    },
+    "/seller_applications/{applicationId}": {
+      "schema": "SellerApplication",
+      "description": "Applications to become a seller"
+    },
+    "/buyer_needs/{needId}": {
+      "schema": "BuyerNeed",
+      "description": "Buyer requirements"
+    },
+    "/chats/{chatId}": {
+      "schema": "Chat",
+      "description": "Conversations"
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Chat messages"
+    },
+    "/stats/{statId}": {
+      "schema": "Stats",
+      "description": "Platform statistics"
+    }
+  }
+}

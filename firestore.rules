@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {uid}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required, email format)
+    //   - displayName: string (optional)
+    //   - photoURL: string (optional)
+    //   - role: string (required, enum: ['user', 'admin'])
+    //   - createdAt: timestamp (optional)
+    //
+    // Collection: listings
+    // Document ID: {listingId}
+    // Fields:
+    //   - sellerId: string (required)
+    //   - sellerName: string (optional)
+    //   - serviceName: string (required)
+    //   - category: string (optional)
+    //   - description: string (optional)
+    //   - price: number (required, positive)
+    //   - originalPrice: number (optional)
+    //   - duration: string (optional)
+    //   - expiryDate: timestamp (optional)
+    //   - status: string (required, enum: ['active', 'sold', 'expired'])
+    //   - createdAt: timestamp (optional)
+    //
+    // Collection: transactions
+    // Document ID: {transactionId}
+    // Fields:
+    //   - buyerId: string (required)
+    //   - sellerId: string (required)
+    //   - listingId: string (required)
+    //   - amount: number (required)
+    //   - status: string (required, enum: ['pending', 'completed', 'failed'])
+    //   - createdAt: timestamp (optional)
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "ottbond01@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isApprovedSeller() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isApprovedSeller == true || isAdmin());
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.uid is string && data.uid == request.auth.uid &&
+             data.email is string && isValidEmail(data.email) &&
+             data.role in ['user', 'admin'] &&
+             (data.displayName == null || (data.displayName is string && data.displayName.size() < 100));
+    }
+
+    function isValidListing(data) {
+      return data.sellerId is string && data.sellerId == request.auth.uid &&
+             data.serviceName is string && data.serviceName.size() > 0 && data.serviceName.size() < 100 &&
+             data.price is number && data.price >= 0 &&
+             data.status in ['active', 'sold', 'expired'] &&
+             (data.description == null || (data.description is string && data.description.size() < 1000));
+    }
+
+    function isValidTransaction(data) {
+      return data.buyerId is string && data.buyerId == request.auth.uid &&
+             data.sellerId is string &&
+             data.listingId is string &&
+             data.amount is number && data.amount >= 0 &&
+             data.status in ['pending', 'completed', 'failed'];
+    }
+
+    function isValidSellerApplication(data) {
+      return data.uid is string && data.uid == request.auth.uid &&
+             data.email is string &&
+             data.status == 'pending' &&
+             data.storeName is string &&
+             data.whatsapp is string &&
+             data.realName is string;
+    }
+
+    function isValidBuyerNeed(data) {
+      return data.uid is string && data.uid == request.auth.uid &&
+             data.requirement is string && data.requirement.size() > 0 && data.requirement.size() < 500 &&
+             data.duration is string;
+    }
+
+    function isValidChat(data) {
+      return data.participants is list && request.auth.uid in data.participants;
+    }
+
+    function isValidMessage(data) {
+      return data.chatId is string && data.senderId == request.auth.uid &&
+             data.text is string && data.text.size() > 0 && data.text.size() < 5000;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'user' || isAdmin());
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin()) && isValidUser(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /listings/{listingId} {
+      allow read: if true; // Publicly viewable
+      allow create: if isApprovedSeller() && isValidListing(request.resource.data);
+      allow update: if isAuthenticated() && (isOwner(resource.data.sellerId) || isAdmin()) && isValidListing(request.resource.data);
+      allow delete: if isAuthenticated() && (isOwner(resource.data.sellerId) || isAdmin());
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && (isOwner(resource.data.buyerId) || isOwner(resource.data.sellerId) || isAdmin());
+      allow create: if isAuthenticated() && isValidTransaction(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /seller_applications/{applicationId} {
+      allow read: if isAuthenticated() && (isOwner(resource.data.uid) || isAdmin());
+      allow create: if isAuthenticated() && isValidSellerApplication(request.resource.data);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /buyer_needs/{needId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidBuyerNeed(request.resource.data);
+      allow update: if isAuthenticated() && (isOwner(resource.data.uid) || isAdmin());
+      allow delete: if isAuthenticated() && (isOwner(resource.data.uid) || isAdmin());
+    }
+
+    match /chats/{chatId} {
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated() && isValidChat(request.resource.data);
+      allow update: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      
+      match /messages/{messageId} {
+        allow read: if isAuthenticated() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if isAuthenticated() && isValidMessage(request.resource.data) && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+      }
+    }
+
+    match /stats/{statId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
