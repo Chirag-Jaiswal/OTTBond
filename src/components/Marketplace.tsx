@@ -28,32 +28,43 @@ export default function Marketplace() {
   );
 
   return (
-    <div className="container mx-auto px-4 py-12">
-      <div className="flex flex-col md:flex-row items-center justify-between gap-8 mb-12">
-        <div className="w-full md:w-auto overflow-x-auto pb-2 scrollbar-hide">
-          <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
-            <TabsList className="h-14 p-1 bg-muted/30 border-none gap-2">
-              {categories.map(cat => (
-                <TabsTrigger 
-                  key={cat} 
-                  value={cat} 
-                  className="px-6 h-12 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white transition-all font-black text-xs uppercase tracking-widest"
-                >
-                  {cat}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+    <div className="container mx-auto px-4 py-20">
+      <div className="flex flex-col gap-12 mb-20">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
+          <div className="w-full md:w-auto overflow-x-auto pb-4 scrollbar-hide">
+            <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="w-full">
+              <TabsList className="h-16 p-1.5 glass-card border-border gap-2 rounded-2xl">
+                {categories.map(cat => (
+                  <TabsTrigger 
+                    key={cat} 
+                    value={cat} 
+                    className="px-8 h-13 rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white transition-all font-semibold text-[10px] uppercase tracking-widest"
+                  >
+                    {cat}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          </div>
+          
+          <div className="relative w-full md:w-96 group">
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/30 group-focus-within:text-primary transition-colors" />
+            <Input 
+              className="h-16 pl-14 pr-6 rounded-2xl border-border bg-muted/30 backdrop-blur-xl focus-visible:ring-primary/20 font-semibold shadow-2xl placeholder:text-muted-foreground/30"
+              placeholder="Search platform..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
         </div>
-        
-        <div className="relative w-full md:w-80 group">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
-          <Input 
-            className="h-14 pl-12 pr-4 rounded-2xl border-2 border-muted focus-visible:ring-primary font-bold shadow-lg"
-            placeholder="Search platform..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+
+        <div className="flex items-center gap-4">
+          <div className="h-px flex-grow bg-gradient-to-r from-transparent via-border to-transparent" />
+          <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.3em] text-muted-foreground/40">
+            <Filter className="h-3 w-3" />
+            Showing {filteredListings.length} Results
+          </div>
+          <div className="h-px flex-grow bg-gradient-to-r from-transparent via-border to-transparent" />
         </div>
       </div>
 

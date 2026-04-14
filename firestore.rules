@@ -76,10 +76,15 @@ service cloud.firestore {
     // ===============================================================
 
     function isValidUser(data) {
-      return data.uid is string && data.uid == request.auth.uid &&
+      return data.uid is string && 
+             (data.uid == request.auth.uid || isAdmin()) &&
              data.email is string && isValidEmail(data.email) &&
              data.role in ['user', 'admin'] &&
-             (data.displayName == null || (data.displayName is string && data.displayName.size() < 100));
+             (data.displayName == null || (data.displayName is string && data.displayName.size() < 100)) &&
+             (data.isApprovedSeller == null || data.isApprovedSeller is bool) &&
+             (data.storeName == null || data.storeName is string) &&
+             (data.whatsapp == null || data.whatsapp is string) &&
+             (data.realName == null || data.realName is string);
     }
 
     function isValidListing(data) {
@@ -99,9 +104,10 @@ service cloud.firestore {
     }
 
     function isValidSellerApplication(data) {
-      return data.uid is string && data.uid == request.auth.uid &&
+      return data.uid is string && 
+             (data.uid == request.auth.uid || isAdmin()) &&
              data.email is string &&
-             data.status == 'pending' &&
+             (data.status in ['pending', 'approved', 'rejected']) &&
              data.storeName is string &&
              data.whatsapp is string &&
              data.realName is string;

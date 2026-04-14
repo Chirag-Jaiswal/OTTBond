@@ -89,7 +89,7 @@ export default function PrivacyPolicy() {
 
         <div className="mt-16 p-8 bg-muted/30 rounded-3xl text-center">
           <p className="text-sm text-muted-foreground font-bold">
-            Last Updated: April 13, 2026. For any queries regarding our privacy practices, contact us at chandanjaiswal0410@gmail.com.
+            Last Updated: April 13, 2026. For any queries regarding our privacy practices, contact us at ottbond01@gmail.com.
           </p>
         </div>
       </motion.div>

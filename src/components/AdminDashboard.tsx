@@ -168,7 +168,7 @@ export default function AdminDashboard() {
                             variant="outline"
                             onClick={() => handleReject(app.id)}
                             disabled={processingId === app.id}
-                            className="h-12 rounded-xl font-black border-2 border-red-200 text-red-600 hover:bg-red-50"
+                            className="h-12 rounded-xl font-black border-2 border-destructive/20 text-destructive hover:bg-destructive/10"
                           >
                             <XCircle className="h-5 w-5 mr-2" />
                             Reject
@@ -178,9 +178,23 @@ export default function AdminDashboard() {
                     </div>
                   </div>
                   
-                  <div className="mt-8 p-4 bg-muted/30 rounded-2xl">
-                    <p className="text-[10px] font-black text-muted-foreground uppercase mb-2 tracking-widest">Reason for Joining</p>
-                    <p className="text-sm font-medium italic">"{app.reason}"</p>
+                  <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="p-4 bg-muted/30 rounded-2xl">
+                      <p className="text-[10px] font-black text-muted-foreground uppercase mb-2 tracking-widest">Reason for Joining</p>
+                      <p className="text-sm font-medium italic">"{app.reason}"</p>
+                    </div>
+                    {app.idProofUrl && (
+                      <div className="p-4 bg-muted/30 rounded-2xl">
+                        <p className="text-[10px] font-black text-muted-foreground uppercase mb-2 tracking-widest">Identification Image</p>
+                        <img 
+                          src={app.idProofUrl} 
+                          alt="ID Proof" 
+                          className="w-full h-32 object-cover rounded-xl border border-border cursor-pointer hover:scale-105 transition-transform"
+                          onClick={() => window.open(app.idProofUrl, '_blank')}
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>

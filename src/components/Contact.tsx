@@ -45,7 +45,7 @@ export default function Contact() {
                 </div>
               </div>
               <CardTitle className="text-2xl font-black mb-4">Email Us</CardTitle>
-              <p className="font-bold text-lg">chandanjaiswal0410@gmail.com</p>
+              <p className="font-bold text-lg">ottbond01@gmail.com</p>
               <p className="mt-4 text-sm text-muted-foreground">We usually respond within 24 hours</p>
             </Card>
           </motion.div>
